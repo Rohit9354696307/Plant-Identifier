@@ -1,95 +1,75 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useState } from 'react';
+import ImageUploader from './components/imageUploader';
+import IdentificationResult from './components/identificationResult';
+import Header from './components/header';
+import Footer from './components/footer';
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>app/page.js</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [identificationResult, setIdentificationResult] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
+  const handleIdentifyClick = async () => {
+    if (!selectedImage) {
+      setError('Please select an image first.');
+      return;
+    }
+
+    setIsLoading(true);
+    setError('');
+    setIdentificationResult(null);
+
+    try {
+      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulated API delay
+
+      const dummyResponse = {
+        name: 'Monstera Deliciosa',
+        category: 'Tropical Houseplant',
+        confidence: '94%',
+        description: 'Known for its iconic split leaves, the Monstera Deliciosa is a popular and relatively easy-to-care-for houseplant.'
+      };
+      
+      setIdentificationResult(dummyResponse);
+    } catch (err) {
+      setError('Failed to identify the plant. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <Header />
+
+      <main className="container my-5">
+        <div className="row justify-content-center">
+          <div className="col-lg-6 col-md-8">
+            <ImageUploader onImageSelect={setSelectedImage} selectedImage={selectedImage} />
+
+            <div className="d-grid gap-2 mt-4">
+              <button className="btn btn-success btn-lg" onClick={handleIdentifyClick} disabled={isLoading || !selectedImage}>
+                {isLoading ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    <span className="ms-2">Identifying...</span>
+                  </>
+                ) : 'Identify Plant'}
+              </button>
+            </div>
+
+            {error && <div className="alert alert-danger mt-4">{error}</div>}
+
+            {identificationResult && (
+              <IdentificationResult result={identificationResult} />
+            )}
+          </div>
         </div>
       </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+
+      <Footer />
+    </>
   );
 }
